@@ -1,9 +1,11 @@
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse
+from django.db.models import Prefetch
 
 from .models import Category, Product
 from cart.forms import  CartAddProductForm
 from cart.cart  import Cart
+from orders.models import Order, OrderItem
 
 
 
@@ -65,17 +67,29 @@ def product_detail(request, id, slug):
 
 
 def dashboard(request):
-    dashboard = None
+    '''
+    It pull user previous orders histroy and address info.
+    '''
+    orders = Order.objects.filter(user=request.user).prefetch_related(
+        Prefetch('items', queryset= OrderItem.objects.select_related("product"))
+    )
+    total_spent = 0
+    
+    for order in orders:
+        total_spent += order.get_total_cost()
+
+    base_url = request.build_absolute_uri("/")
 
     # render orders snipets
     if request.headers.get('HX-Request') and request.GET.get('order_tab'):
         html = 'templates/dashboard/orders.html'
-        return render(request, html)
+        return render(request, html, {"orders": orders, "base_url": base_url})
 
     # render address snipets
     if request.headers.get('HX-Request') and request.GET.get('address_tab'):
+        address = request.user.address
         html = 'templates/dashboard/address.html'
-        return render(request, html)
+        return render(request, html, {'address': address})
     
-    return render(request, 'templates/dashboard/overview.html', {'dashboard': dashboard} )
+    return render(request, 'templates/dashboard/overview.html', {'orders': orders, "total_spent": total_spent, 'base_url': base_url} )
 

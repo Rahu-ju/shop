@@ -93,3 +93,17 @@ def dashboard(request):
     
     return render(request, 'templates/dashboard/overview.html', {'orders': orders, "total_spent": total_spent, 'base_url': base_url} )
 
+
+
+def search(request):
+    '''
+    It will search the product by name and description.
+    '''
+    query = request.GET.get('q')
+    products = Product.objects.filter(available=True)
+
+    if query:
+        products = products.filter(name__icontains=query) | products.filter(description__icontains=query)
+
+    context = {'products': products, 'query': query}
+    return render(request, 'templates/search-results.html', context)

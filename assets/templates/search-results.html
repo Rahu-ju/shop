@@ -1,0 +1,64 @@
+{% extends 'templates/base.html' %}
+{% block content %}
+<!-- ============ RESULTS HEADER ============ -->
+<section class="bg-ink-950 text-paper-50 relative overflow-hidden">
+  <div class="absolute inset-0 chart-grid pointer-events-none"></div>
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 py-5 relative">
+    <p class="font-mono text-xs tracking-[0.2em] text-brass-400 mb-2">
+      <a href="index.html" class="hover:text-paper-50">Home</a> / Search
+    </p>
+    <h1 class="font-display font-bold text-3xl sm:text-4xl">Results for “{{ query }}”</h1>
+    <p class="text-paper-100/70 text-sm mt-2">{{ products|length }} product{{ products|length|pluralize:"s" }} found</p>
+  </div>
+</section>
+
+
+<!-- ============ RESULTS ============ -->
+<section class="max-w-7xl mx-auto px-5 sm:px-8 py-12 flex-1 w-full">
+{% if products %}
+
+  <div class="flex items-center justify-between mb-6 gap-4">
+    <p class="text-sm text-ink-950/60">Showing {{ products|length }} of {{ products|length }}</p>
+    <label class="flex items-center gap-2 text-sm">
+      <span class="font-mono text-xs text-ink-950/60">SORT</span>
+      <select class="font-display text-sm border border-ink-950/30 rounded-full px-3 py-1.5 bg-paper-50">
+        <option>Most relevant</option>
+        <option>Price: low to high</option>
+        <option>Price: high to low</option>
+        <option>Name: A–Z</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+
+    {% for product in products %}
+    <a href="{{ product.get_absolute_url }}" class="product-card group flex flex-col">
+      <div class="aspect-[4/3] overflow-hidden bg-paper-100"><img src="{{ product.primary_image.url }}" alt="Asus Laptop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"></div>
+      <div class="p-4 flex flex-col gap-1.5 flex-1">
+        <span class="font-mono text-[11px] text-teal-600">{{ product.category.name }}</span>
+        <h3 class="font-display font-semibold text-sm">{{ product.name }} <mark class="bg-brass-400/30 text-ink-950 rounded px-0.5">Laptop</mark></h3>
+        <p class="price-tag font-mono text-base mt-auto pt-2">${{ product.price }}</p>
+      </div>
+    </a>
+    {% endfor %}
+
+  </div>
+{% else %}
+
+  <div class="text-center py-10 max-w-md mx-auto">
+    <svg viewBox="0 0 200 200" class="w-28 h-28 mx-auto mb-6 opacity-70">
+      <circle cx="100" cy="100" r="70" fill="none" stroke="#28406A" stroke-width="1.5"/>
+      <g stroke="#28406A" stroke-width="1.5"><line x1="100" y1="20" x2="100" y2="36"/><line x1="100" y1="164" x2="100" y2="180"/><line x1="20" y1="100" x2="36" y2="100"/><line x1="164" y1="100" x2="180" y2="100"/></g>
+      <polygon points="100,55 106,100 100,108 94,100" fill="#C08A3E"/>
+      <polygon points="100,145 106,100 100,92 94,100" fill="#28406A" fill-opacity="0.5"/>
+    </svg>
+    <h2 class="font-display font-bold text-xl mb-2">Nothing found for “{{ query }}”</h2>
+    <p class="text-ink-950/60 text-sm mb-8">Check the spelling, try a shorter term, or browse every machine we have.</p>
+    <a href="products.html" class="btn btn-brass px-7 py-3.5 text-sm">Browse the fleet</a>
+  </div>
+
+{% endif %}
+</section>
+
+{% endblock content %}

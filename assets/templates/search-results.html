@@ -55,7 +55,7 @@
     </svg>
     <h2 class="font-display font-bold text-xl mb-2">Nothing found for “{{ query }}”</h2>
     <p class="text-ink-950/60 text-sm mb-8">Check the spelling, try a shorter term, or browse every machine we have.</p>
-    <a href="products.html" class="btn btn-brass px-7 py-3.5 text-sm">Browse the fleet</a>
+    <a href="{% url 'shop:product_list' %}" class="btn btn-brass px-7 py-3.5 text-sm">Browse the fleet</a>
   </div>
 
 {% endif %}
